@@ -1,0 +1,14 @@
+# Local study notes and credential sheets
+*.docx
+*.xlsx
+*password*
+*secret*
+*credentials*
+.env
+*.key
+*.pem
+*.pfx
+
+# OS junk files
+.DS_Store
+Thumbs.db
