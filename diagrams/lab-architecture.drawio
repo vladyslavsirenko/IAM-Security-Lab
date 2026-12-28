@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-28T18:00:00.000Z" agent="IAM-Security-Lab" version="24.7.17" type="device">
+  <diagram id="iam-lab-arch-01" name="Lab Architecture">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="740" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;b style='font-size:18px; color:#0F172A;'&gt;IAM &amp;amp; IT Operations Lab &#x2014; Environment Architecture&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px; color:#475569;'&gt;Two Standalone Environments: On-Premises Active Directory (lab.local) &amp;amp; Microsoft Entra ID (Northwind Health)&lt;/span&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="30" y="15" width="1140" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="c_onprem" value="On-Premises Lab &#x2014; VirtualBox (lab.local)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontStyle=1;fontSize=13;fontColor=#1E3A8A;fontFamily=Helvetica;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="30" y="85" width="510" height="370" as="geometry" />
+        </mxCell>
+        <mxCell id="ad_dc" value="&lt;b&gt;Windows Server 2022 DC&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:11px; color:#1E293B;'&gt;AD DS &amp;amp; DNS (lab.local)&lt;br&gt;Root GPO: Lockout (5 / 30 min)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=1.5;fontSize=12;fontColor=#0F172A;fontFamily=Helvetica;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="50" y="135" width="200" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="ad_ous" value="&lt;b&gt;OUs &amp;amp; RBAC Groups&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:11px; color:#1E293B;'&gt;Finance, HR, IT, Sales, Disabled_Users&lt;br&gt;17 Users | 6 Owned Groups (ManagedBy)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=1.5;fontSize=12;fontColor=#0F172A;fontFamily=Helvetica;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="320" y="135" width="200" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="ad_ps" value="&lt;b&gt;PowerShell JML &amp;amp; Access Review Scripts&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:11px; color:#1E293B;'&gt;&#x2022; JML: Joiner (HR CSV), Mover, Leaver, 90-Day Inactive Report&lt;br&gt;&#x2022; Audit: Export-ADAccessReview.ps1 (Recursive Tier-0 Check)&lt;br&gt;&#x2022; Fix: Remediate-ADFindings.ps1 (Before / After CSV Evidence)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=1.5;fontSize=12;fontColor=#0F172A;fontFamily=Helvetica;align=left;spacingLeft=14;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="50" y="305" width="470" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="c_cloud" value="Cloud Identity &#x2014; Microsoft Entra ID (Northwind Health, Standalone)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontStyle=1;fontSize=13;fontColor=#065F46;fontFamily=Helvetica;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="660" y="85" width="510" height="370" as="geometry" />
+        </mxCell>
+        <mxCell id="entra_users" value="&lt;b&gt;Cloud-Only Users &amp;amp; Groups&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:11px; color:#1E293B;'&gt;SG-Corporate-Users (1 Owner, 0 Roles)&lt;br&gt;App Registrations: 0 (Verified)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#047857;strokeWidth=1.5;fontSize=12;fontColor=#0F172A;fontFamily=Helvetica;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="680" y="135" width="200" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="entra_ca" value="&lt;b&gt;Security Controls &amp;amp; CA Design&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:11px; color:#1E293B;'&gt;Active: Security Defaults (MFA)&lt;br&gt;Designed: CA001&#x2013;CA004 Rollout&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#EA580C;strokeWidth=2;fontSize=12;fontColor=#7C2D12;fontFamily=Helvetica;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="950" y="135" width="200" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="entra_bg" value="&lt;b&gt;Break-Glass Governance&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:11px; color:#1E293B;'&gt;bg-admin-01 (Permanent Global Admin)&lt;br&gt;Excluded from CA Policies&lt;br&gt;Backlog: Add bg-admin-02&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#EA580C;strokeWidth=2;fontSize=12;fontColor=#7C2D12;fontFamily=Helvetica;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="680" y="305" width="200" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="entra_logs" value="&lt;b&gt;Entra Monitoring &amp;amp; Logs&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:11px; color:#1E293B;'&gt;Sign-in Logs (50055 &#x2192; 50072 &#x2192; MFA)&lt;br&gt;Session Token Reuse Analysis&lt;br&gt;Audit Logs &amp;amp; Role Checks&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#047857;strokeWidth=1.5;fontSize=12;fontColor=#0F172A;fontFamily=Helvetica;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="950" y="305" width="200" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="c_gov" value="Identity Governance &amp; Auth Evidence" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#475569;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontStyle=1;fontSize=13;fontColor=#1E293B;fontFamily=Helvetica;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="30" y="520" width="1140" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="gov_rbac" value="&lt;b&gt;RBAC, SoD &amp;amp; NHI Governance&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:11px; color:#334155;'&gt;HR vs Portal Reconciliation (Week 1)&lt;br&gt;Billing RBAC: -13 Excess Perms &amp;amp; 2 SoD (Week 2)&lt;br&gt;AI Agent Audit: svc-supportbot, 1,900 ePHI (Week 3)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1.5;fontSize=12;fontColor=#0F172A;fontFamily=Helvetica;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="50" y="565" width="340" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="gov_audit" value="&lt;b&gt;Live AD &amp;amp; Entra Access Review&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:11px; color:#334155;'&gt;7 Findings Rated &amp;amp; Tracked (Week 6)&lt;br&gt;Privileged Hits: 7 &#x2192; 4 | Nested Tier-0: 2 &#x2192; 0&lt;br&gt;Unowned Groups: 7 &#x2192; 0 | Before/After CSVs&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=2;fontSize=12;fontColor=#0F172A;fontFamily=Helvetica;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="430" y="565" width="340" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="gov_sso" value="&lt;b&gt;Live SSO / OAuth 2.0 &amp;amp; OIDC Trace&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:11px; color:#334155;'&gt;Google IdP &#x2192; Atlassian SP (PKCE S256)&lt;br&gt;12-Step HTTP 302/303 Redirect Log (Week 3)&lt;br&gt;Token Sanitization &amp;amp; Sequence Diagram&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1.5;fontSize=12;fontColor=#0F172A;fontFamily=Helvetica;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="810" y="565" width="340" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_blue" value="On-Premises AD (lab.local)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D4ED8;fontSize=11;fontColor=#1E3A8A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="140" y="692" width="195" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_green" value="Cloud Entra ID (Northwind Health)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#047857;fontSize=11;fontColor=#065F46;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="360" y="692" width="220" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_orange" value="Security Controls &amp; Break-Glass" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#EA580C;fontSize=11;fontColor=#7C2D12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="605" y="692" width="210" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_gray" value="Governance &amp; Audit Evidence" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#475569;fontSize=11;fontColor=#1E293B;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="840" y="692" width="210" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="e_dc_ous" value="GPO &amp;amp;&lt;br&gt;RBAC" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1D4ED8;strokeWidth=1.5;fontSize=10;fontColor=#1E3A8A;fontFamily=Helvetica;labelBackgroundColor=#EFF6FF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="ad_dc" target="ad_ous">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ps_dc" value="Automates JML&lt;br&gt;&amp;amp; Queries AD" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2563EB;strokeWidth=1.5;fontSize=10;fontColor=#1E3A8A;fontFamily=Helvetica;labelBackgroundColor=#EFF6FF;exitX=0.213;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="ad_ps" target="ad_dc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ps_ous" value="Updates Groups,&lt;br&gt;OUs &amp;amp; Owners" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2563EB;strokeWidth=1.5;fontSize=10;fontColor=#1E3A8A;fontFamily=Helvetica;labelBackgroundColor=#EFF6FF;exitX=0.787;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="ad_ps" target="ad_ous">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_sync_planned" value="Standalone&lt;br&gt;&lt;i&gt;(Planned:&lt;br&gt;Entra Connect)&lt;/i&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=6 4;strokeColor=#64748B;strokeWidth=1.5;fontSize=10;fontColor=#475569;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.38;exitDx=0;exitDy=0;entryX=0;entryY=0.38;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_onprem" target="c_cloud">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_users_ca" value="MFA /&lt;br&gt;Policy" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#047857;strokeWidth=1.5;fontSize=10;fontColor=#065F46;fontFamily=Helvetica;labelBackgroundColor=#ECFDF5;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="entra_users" target="entra_ca">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_bg_ca" value="Excluded (Emergency)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=5 3;strokeColor=#EA580C;strokeWidth=1.5;fontSize=10;fontColor=#9A3412;fontFamily=Helvetica;labelBackgroundColor=#ECFDF5;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="entra_bg" target="entra_ca">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="780" y="268" />
+              <mxPoint x="1000" y="268" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_ca_logs" value="Logs Auth&lt;br&gt;Decisions" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#047857;strokeWidth=1.5;fontSize=10;fontColor=#065F46;fontFamily=Helvetica;labelBackgroundColor=#ECFDF5;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="entra_ca" target="entra_logs">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ps_audit" value="Exports AD Before/After CSVs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.8;fontSize=10;fontColor=#1E293B;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;exitX=0.80;exitY=1;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="ad_ps" target="gov_audit">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="426" y="488" />
+              <mxPoint x="515" y="488" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_logs_audit" value="Cloud Role &amp;amp; Group Checks" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.8;fontSize=10;fontColor=#1E293B;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="entra_logs" target="gov_audit">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1000" y="488" />
+              <mxPoint x="685" y="488" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
