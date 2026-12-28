@@ -1,3 +1,5 @@
+> If you're looking for the live Windows Server AD + Microsoft Entra ID lab audit (with PowerShell exports and before/after remediation): See **[ad-entra-lab-audit](./ad-entra-lab-audit)**.
+
 # IAM Access Review 🔐
 
 ## 1. Scenario 
