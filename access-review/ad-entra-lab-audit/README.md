@@ -1,109 +1,113 @@
-# IAM Access Review 🔐
+# Hybrid AD & Entra ID access review 🔍🛡️
 
-## 1. Scenario 
- - 𝐍𝐨𝐫𝐭𝐡𝐰𝐢𝐧𝐝 𝐇𝐞𝐚𝐥𝐭𝐡, a 120-person US healthcare SaaS company that stores patient data (ePHI) for around 400 clinics.
+## 1. Scenario
+- **Lab environment:** On-premises Active Directory (`lab.local`, Windows Server 2022 DC from [Week 3](../../windows-server-ad-lab)) paired with cloud-only Microsoft Entra ID (`Northwind Health`, from [Week 5](../../conditional-access)).
+- **Scope:** 17 AD user accounts (excluding `Guest` and `krbtgt`), 7 custom AD security groups, 5 privileged AD groups, 6 Entra ID accounts, 2 cloud security groups, and Entra ID app registrations.
 
-`I’ve just joined the security team and get my first task. `
+> After reviewing a simulated HR export in [Week 1](../README.md) and automating JML in [Week 4](../../powershell-jml-automation), **I ran a live access review against my own AD and Entra ID lab environments**, caught both seeded and real configuration gaps, remediated the AD findings with PowerShell, and verified every change with before/after CSV exports.
 
+**Goal for this lab:**
+- Export user access, recursive privileged group membership, and group ownership from `lab.local` using read-only PowerShell.
+- Audit cloud group ownership, role assignments, break-glass setup, and app registrations in Microsoft Entra ID.
+- Rate each finding by risk, remediate the AD issues with a repeatable script, and verify the delta with `before/` and `after/` evidence.
 
-**Context / Ticket from IT Manager:**
-
-
-> "We've never properly reconciled the patient admin portal against HR.
-
-> Here are both exports.
-
-> Tell me what's wrong, what to fix first, and how we stop it happening again."
-                    
-*Date of Audit: 5 October 2026*
+*Date of Lab: 28 December 2026*
 
 ---
 
-### 📂 Raw Data Provided
+### 📂 Audit scripts & evidence
 
-**HR Export:**
-| Name | ID | Status | End date | Department |
-|---|---|---|---|---|
-| Sarah Kim | E1021 | Terminated | 2026-08-15 | Customer Success |
-| Tom Reyes | C3004 | Contractor | 2026-07-31 | Engineering |
-| Priya Nair | E1033 | Active | | Finance |
-| Dan Holt | E1040 | Active | | Engineering |
-| Lisa Grant | E1052 | Active (on leave since May) | | HR |
+| Artifact | Path | Purpose |
+| :--- | :--- | :--- |
+| Audit script (read-only) | [`Export-ADAccessReview.ps1`](scripts/Export-ADAccessReview.ps1) | Exports users, recursive privileged memberships (`Direct` vs `Nested`), and custom group `ManagedBy` owners |
+| Remediation script | [`Remediate-ADFindings.ps1`](scripts/Remediate-ADFindings.ps1) | Removes nested admin escalation, strips excess groups, quarantines expired contractor, clears `PasswordNeverExpires`, assigns `ManagedBy` |
+| Baseline CSV exports | [`evidence/before/`](evidence/before/) | 3 CSV snapshots captured before remediation (`ad-users-access.csv`, `ad-privileged-members.csv`, `ad-groups-inventory.csv`) |
+| Post-fix CSV exports | [`evidence/after/`](evidence/after/) | 3 CSV snapshots verifying every AD remediation |
 
-**Patient Admin Portal Users:**
-| Username | Role | Last login | Notes |
-|---|---|---|---|
-| skim | Support Agent | 2026-09-02 | |
-| treyes | Admin | 2026-09-28 | |
-| pnair | Read-only | 2026-10-01 | |
-| dholt | Admin | 2026-10-02 | |
-| lgrant | Support Agent | 2026-05-11 | |
-| support-shared | Support Agent | 2026-10-03 | Shared login; password kept in the team wiki |
-| testadmin | Admin | 2025-11-20 | Created by an engineer who has since left |
-
+![Before remediation PowerShell audit summary and nested Domain Admins hit](screenshots/01-before-audit-summary.png)
 
 ---
 
-### 🎯 Audit Findings & Deliverables
+### 🎯 Findings & risk rating
 
-**Findings Table**
-| Account | Issue | Why it's a risk | Severity | Recommended Action |
-| :--- | :--- | :--- | :--- | :--- |
-| **treyes** | User end date: **2026-07-31**, last login: **2026-09-28**, *Unrecognized login to Inactive identity* | ❗ **Compromised** Active Leaver Account with **Admin rights** | **Critical** | **1.** Disable / Suspend immediately **2.** Revoke active sessions **3.** Initiate Incident Response (investigate logs for data exfiltration) |
-| **skim** | User end date: **2026-08-15**, last login: **2026-09-02**, *Unrecognized login to Inactive identity* | ❗ **Compromised** Failed Offboarding account | **Critical** | **1.** Disable / Suspend immediately **2.** Revoke active sessions **3.** Initiate Incident Response (investigate logs for data exfiltration) |
-| **support-shared** | Shared/Generic account | Lack of Accountability | High | **1.** Create individual named accounts for the support team **2.** Migrate users to individual accounts **3.** Disable the shared account |
-| **testadmin** | Orphaned account with **Admin rights** | Ready-to-enter Backdoor | High | **1.** Disable account immediately **2.** Delete account permanently |
-| **pnair** | No issues | - | None | No actions needed. |
-| **dholt** | Permanent Admin rights, *violation of PoLP (Principle of Least Privilege)* | **High risk for unauthorized data alteration or exfiltration**, *Segregation of Duties (SoD) violation* | High | **1.** Revision of current user access rights **2.** Segregate and downgrade user rights to lower level **3.** Remain access to "test" branches on GitLab / GitHub projects |
-| **lgrant** | Dormant Account | Employee account that Threat Actor likelihood target | Moderate | **1.** Transfer account into a "Disable" group until employee is back  |
+| ID | Environment | Finding | Risk | Owner | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `AR-01` | AD (`lab.local`) | **Nested privilege escalation:** `mnowak` (IT Support) gained effective `Domain Admins` and local `Administrators` access through a forgotten nested group (`Temp-Migration-Access`) | **Critical❗** | IT Security / AD Admin | **Fixed ✅** |
+| `AR-02` | AD (`lab.local`) | **Cross-department privilege creep:** `j.doe` (`OU=Finance`) held `Finance-Readers`, `HR-Admins`, and `Sales-Managers` at the same time | **High** | Finance / HR / Sales Managers | **Fixed ✅** |
+| `AR-03` | AD (`lab.local`) | **Over-privileged unowned NHI:** `svc-legacy-backup` belonged to `IT-Admins`, had `PasswordNeverExpires = True`, and had an empty `Description` (no owner or scope) | **High** | IT Operations (`d.miller`) | **Partially fixed** (removed `IT-Admins`, logged owner; migrate to gMSA) |
+| `AR-04` | AD (`lab.local`) | **Expired contractor still active:** `p.kowalczyk` (`contract ended 2026-09-30`) stayed `Enabled = True` in `OU=Sales` with `Sales-Managers` access ~90 days past termination | **High** | Sales Manager / IT Ops | **Fixed ✅** |
+| `AR-05` | Entra ID (`Northwind Health`) | **Break-glass governance gaps:** only 1 emergency account (`bg-admin-01`) exists (single point of failure), `SG-CA-BreakGlass-Exclude` is a standard security group (bypass risk via `Groups Administrator`), and the tenant owner's `Global Administrator` role sits on a personal email | **High** | Cloud Identity Admin | **Documented** (requires P1/P2 cutover & 2nd break-glass account) |
+| `AR-06` | AD (`lab.local`) | **Non-expiring passwords on human accounts:** 9 standard users from Week 3 (`j.doe`, `a.smith`, `b.johnson`, `e.watson`, `d.miller`, `c.brown`, `e.davis`, `f.wilson`, `g.taylor`) had `PasswordNeverExpires = True` | **Medium** | AD Admin | **Fixed ✅** |
+| `AR-07` | AD (`lab.local`) | **Missing group ownership and AD hygiene gaps:** all 7 custom security groups had `ManagedBy = UNASSIGNED`; disabled user `h.white` stayed in `OU=Sales` instead of `OU=Disabled_Users`; `g.taylor` holds both `Sales-Representatives` and `Sales-Managers`; 10 Week 3 accounts lack `Department`/`Title` attributes | **Medium** | IT Operations (`d.miller`) | **Partially fixed** (`ManagedBy` set on all 6 active groups; hygiene backlog logged) |
 
+**Clean checks verified in Entra ID (no action required):**
+- `SG-Corporate-Users` has 1 assigned owner and `0` directory roles assigned (`No roles found`).
+- `App registrations > All applications` returned `0` applications (no unmanaged cloud app credentials or rogue service principals).
 
-**📌 Top Priority:**
+---
 
-The `treyes` account. **IMMEDIATE ACTIONS NEEDED.** This account has the highest `Admin` level of rights and accesses. 
+### 🔧 Remediation & before/after results
 
-According to the logs: (- User end date: **2026-07-31** - Last login: **2026-09-28**), this account is already **compromised** by unknown identity. 
-❗**Company's, Patient & Clients confidential data might be already extracted, or the next login can be an already prepared attack.**
+Running [`Remediate-ADFindings.ps1`](scripts/Remediate-ADFindings.ps1) followed by a second run of [`Export-ADAccessReview.ps1`](scripts/Export-ADAccessReview.ps1) into `evidence/after/` confirmed every AD fix in one pass.
 
-**Prevention Strategies**
-* **Leavers & Expired Contractors:** *Integrate internal HR-department database of leavers & expired contractors with IdP, to proceed with automatic Offboarding process.*
-* **Shared Accounts:** *Update security policy about shared accounts and provide a security awareness training for employees.*
-* **Orphaned Accounts:** *Implement weekly monitoring of user accounts.*
+![After remediation PowerShell output and clean privileged group table](screenshots/02-after-audit-summary.png)
 
-### **Executive Summary:**
+| Audit metric (`lab.local`) | Before (`evidence/before/`) | After (`evidence/after/`) | Delta |
+| :--- | :---: | :---: | :--- |
+| Total scoped users | 17 (15 enabled, 2 disabled) | 17 (14 enabled, 3 disabled) | `p.kowalczyk` disabled & quarantined |
+| Privileged group memberships | 7 | 4 (`Administrator`, `d.miller`) | Removed 3 unauthorized hits |
+| Nested privileged hits (`Domain Admins` / `Administrators`) | 2 (`mnowak`) | 0 | Deleted `Temp-Migration-Access` |
+| Accounts with `PasswordNeverExpires = True` | 11 | 2 (`Administrator`, `svc-legacy-backup`) | Cleared on 9 human accounts |
+| Custom security groups without owner (`ManagedBy`) | 7 | 0 | Assigned `d.miller` to all 6 active groups |
 
-Current state of Northwind Health internal user-accounts network creates a critical daily risk of reputation loss, patient (ePHI) data theft and company's main work processes shut-down. 
+**Remaining backlog (tracked for next review cycle):**
+1. Convert `svc-legacy-backup` to a Group Managed Service Account (`gMSA`) so its static non-expiring password is retired.
+2. Move disabled account `h.white` from `OU=Sales` to `OU=Disabled_Users` with an offboarding note, backfill `Department`/`Title` on Week 3 users, and confirm with the Sales Manager whether `g.taylor` still needs `Sales-Representatives` alongside `Sales-Managers`.
+3. Add a second Entra ID break-glass account (`bg-admin-02`) and switch break-glass exclusions to direct user objects or a role-assignable group before enabling live Conditional Access.
 
-Audit identified 2 old employees accounts, including the 1 with Admin rights, under the critical level of risk, and using of Generic/Shared accounts. 
+---
 
-**Immediate actions to prevent attacks occurring are highly recommended.**
+### ⚠️ What could go wrong
 
---- 
+- **Auditing `MemberOf` without `-Recursive`:**
+  > In `ad-users-access.csv`, `mnowak`'s direct `Groups` field only showed `Temp-Migration-Access; IT-Helpdesk`. A flat export completely hid his effective `Domain Admins` and `Administrators` rights.
+  
+  > **Fix:** Always run `Get-ADGroupMember -Recursive` on Tier-0 groups (`Domain Admins`, `Enterprise Admins`, `Administrators`, `Account Operators`) and tag `Direct` vs `Nested` assignments.
+
+- **Revoking service account rights during business hours without testing:**
+  > Stripping `IT-Admins` from `svc-legacy-backup` immediately can break nightly backups if the job depends on an admin share or service permission.
+  
+  > **Fix:** In production, identify the exact least-privilege permissions from event logs first, test in staging, and schedule the cutover inside a change window with a rollback ticket.
+
+- **Relying on `LastLogonDate` for inactivity in multi-DC domains:**
+  > `LastLogonDate` (`lastLogonTimestamp`) only replicates across Domain Controllers every 9 to 14 days by default.
+  
+  > **Fix:** Use `LastLogonDate` for 90-day stale reports, and query `lastLogon` across every DC when you need exact real-time login timestamps during an incident.
+
+---
 
 ## 💡 What I learned:
 
-This was my first IAM audit, and my first draft had a lot of mistakes. I found the right critical accounts, but definition of issues/why it's risk that assigned to them were wrong, and the wrong definitions leads to the wrong fix. 🛠️
+### Nested groups are the easiest place to hide privilege escalation.
+When I looked at `ad-users-access.csv`, `mnowak` looked like a regular helpdesk user with two groups. Only after running [`Get-ADGroupMember -Recursive`](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adgroupmember) did `mnowak` show up twice in `ad-privileged-members.csv` (in both `Domain Admins` and `Administrators`, since `Domain Admins` is nested inside `Administrators`).
 
-### **Orphaned accounts.** 
-I labeled `treyes` and `skim` as "orphaned" and wanted to delete them. Then I looked up what orphaned actually means: an account nobody owns. ! 
+❗ **An access review that only reads direct `MemberOf` misses indirect Tier-0 paths.**
 
-These two do have owners in HR, they just left and their access was never removed, and someone logged in after that. Deleting them would destroy the evidence, so the right fix is to disable them and investigate. 
-The only truly orphaned account in the list was `testadmin`.
+### Real audits always uncover unplanned drift from earlier work.
+I expected the audit to catch only the 4 test anomalies. Instead, the CSV export immediately flagged 9 human users from Week 3 with `PasswordNeverExpires = True`, 6 custom groups with no `ManagedBy` owner, `h.white` left disabled inside `OU=Sales`, and `g.taylor` holding two overlapping Sales roles. Writing an automated baseline check beats relying on memory of how accounts were created weeks earlier.
 
-### **Shared account.** 
-**I wanted to simply disable `support-shared`,** but the whole support team works through it and they would lose access. 
-I asked Gemini PRO about this situation and it pointed me on my mistake, the right move was to: create a separate account for each employee, move them over, and only then disable the shared one.
+### Service accounts need ownership and gMSA, not static admin rights.
+Just like the unowned AI agent in [non-human-identity](../../non-human-identity), `svc-legacy-backup` sat in `IT-Admins` with no owner in `Description` and a static non-expiring password. Per Microsoft's [Group Managed Service Accounts docs](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/group-managed-service-accounts-overview), migrating scheduled jobs to gMSA eliminates manual password rotation and stops static credential theft.
 
-### **Dormant accounts.** 
-I learned that an account nobody uses is called dormant. `lgrant` is on leave, so it isn't suspicious by itself, but an unused account is still a good target for an attacker because nobody notices if it gets used. 
-I read how sysadmins handle users on leave ([thread on Reddit](https://www.reddit.com/r/sysadmin/comments/batdax/dealing_with_users_access_while_on_leave/)) and decided to move the account to a disabled group until she's back, instead of deleting it.
+### Checking group roles vs tenant directory roles in Microsoft Entra ID.
+During the cloud check, viewing `Roles and administrators` inside a specific group (`SG-Corporate-Users`) only shows roles assigned to that group. Auditing privileged access in Entra ID requires checking directory-level assignments under [Microsoft Entra built-in roles](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference) and enforcing [privileged access security controls](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/best-practices) like dual break-glass accounts and dedicated cloud-only admin UPNs.
 
-### **PoLP and SoD.** 
-`dholt` is a current employee, **but he has permanent Admin rights.** That breaks the Principle of Least Privilege *(people get only the access they need to perform their job and nothing beyond of that)* and Segregation of Duties *(no single person should control everything alone / from start to end processes, e.g a developer that writes code and has right to deploy it without QA approval).*
+### Main takeaway.
+An access review is only useful when it ends with verified remediation. **Exporting raw evidence before changes, running a scoped fix script, and exporting the exact same metrics afterward proves the risk is gone instead of just written in a report.** ❗
 
-### **Risk scoring.** 
-To rate severity I used the [OWASP Risk Rating Methodology](https://community.owasp.org/OWASP_Risk_Rating_Methodology) (likelihood × impact = risk level) instead of guessing. A leaver with Admin rights who logged in after the end date is a Critical risk. A dormant Support Agent account is Moderate.
+---
 
-### **Main takeaway.** 
-I'm glad I made these mistakes on my own. Contain and preserve first, clean up later, and check the current employees too, not only the ones who left. This is the main lessons.
-
+## 🔧 What I'd improve
+- Automate Entra ID exports via Microsoft Graph PowerShell (`Get-MgUser`, `Get-MgDirectoryRoleMember`, `Get-MgApplication`) so both AD and Entra ID data land in one combined quarterly review script.
+- Add an automated check for `AdminCount = 1` (SDProp protected accounts) in AD to catch former admins who still have broken ACL inheritance after being removed from Tier-0 groups.
+- Add `-WhatIf` dry-run support and CSV change logging to `Remediate-ADFindings.ps1` before running remediation against a production directory.
