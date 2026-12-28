@@ -1,0 +1,8 @@
+﻿"PrivilegedGroup","SamAccountName","Name","objectClass","AssignmentType"
+"Domain Admins","Administrator","Administrator","user","Direct"
+"Domain Admins","mnowak","Marek Nowak","user","Nested"
+"Enterprise Admins","Administrator","Administrator","user","Direct"
+"Administrators","Administrator","Administrator","user","Direct"
+"Administrators","mnowak","Marek Nowak","user","Nested"
+"IT-Admins","d.miller","David Miller","user","Direct"
+"IT-Admins","svc-legacy-backup","Legacy Backup Service","user","Direct"

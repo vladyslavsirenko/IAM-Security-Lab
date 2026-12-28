@@ -1,0 +1,8 @@
+﻿"Name","GroupScope","Description","ManagedBy","MemberCount"
+"Finance-Readers","Global",,"UNASSIGNED","1"
+"HR-Admins","Global",,"UNASSIGNED","2"
+"IT-Admins","Global",,"UNASSIGNED","2"
+"IT-Helpdesk","Global",,"UNASSIGNED","4"
+"Sales-Managers","Global",,"UNASSIGNED","3"
+"Sales-Representatives","Global",,"UNASSIGNED","2"
+"Temp-Migration-Access","Global","Temporary project group (forgotten after Q3 migration)","UNASSIGNED","1"
