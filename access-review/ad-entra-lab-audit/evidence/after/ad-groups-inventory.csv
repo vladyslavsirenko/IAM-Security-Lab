@@ -1,0 +1,7 @@
+﻿"Name","GroupScope","Description","ManagedBy","MemberCount"
+"Finance-Readers","Global",,"David Miller","1"
+"HR-Admins","Global",,"David Miller","1"
+"IT-Admins","Global",,"David Miller","1"
+"IT-Helpdesk","Global",,"David Miller","4"
+"Sales-Managers","Global",,"David Miller","1"
+"Sales-Representatives","Global",,"David Miller","2"

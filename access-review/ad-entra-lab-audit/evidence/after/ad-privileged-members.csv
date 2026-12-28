@@ -1,0 +1,5 @@
+﻿"PrivilegedGroup","SamAccountName","Name","objectClass","AssignmentType"
+"Domain Admins","Administrator","Administrator","user","Direct"
+"Enterprise Admins","Administrator","Administrator","user","Direct"
+"Administrators","Administrator","Administrator","user","Direct"
+"IT-Admins","d.miller","David Miller","user","Direct"
