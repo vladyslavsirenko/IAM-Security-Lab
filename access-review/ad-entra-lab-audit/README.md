@@ -1,4 +1,4 @@
-# Hybrid AD & Entra ID access review 🔍🛡️
+# AD & Entra ID Access Review 🔍🛡️
 
 ## 1. Scenario
 - **Lab environment:** On-premises Active Directory (`lab.local`, Windows Server 2022 DC from [Week 3](../../windows-server-ad-lab)) paired with cloud-only Microsoft Entra ID (`Northwind Health`, from [Week 5](../../conditional-access)).
